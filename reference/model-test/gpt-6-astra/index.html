@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101a20">
+  <title>AFTERLIGHT — The last signal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Afterlight first person 3D game"></canvas>
+  <div id="grain"></div>
+  <div id="hud" class="hidden">
+    <div class="hud-top"><div class="brand-small">A<span> / </span>FIELD SYSTEMS <b>07</b></div><div id="location">ARRIVAL PLATFORM</div><div id="fps"></div></div>
+    <div id="mission"><span class="eyebrow">CURRENT OBJECTIVE</span><div id="objective">Restore the relay network</div><div id="relay-status"><i></i><i></i><i></i><span>0 / 3 ONLINE</span></div></div>
+    <div id="compass"><span>W</span><div id="compass-ticks"></div><span>E</span><b id="heading">N</b></div>
+    <div id="markers"></div>
+    <div id="crosshair"><i></i><i></i><i></i><i></i><b></b></div><div id="hitmarker">×</div>
+    <div id="interaction" class="hidden"><kbd>E</kbd><div><span id="interact-action">RESTORE RELAY</span><small id="interact-detail">Hold position. Bring the station online.</small></div></div>
+    <div id="notification"><span id="notice-tag"></span><h3 id="notice-title"></h3><p id="notice-body"></p></div>
+    <div id="subtitle"></div>
+    <div class="hud-bottom"><div class="vitals"><span class="eyebrow">SUIT INTEGRITY</span><div class="health-reading"><strong id="health">100</strong><span>%</span></div><div class="bar"><i id="health-bar"></i></div><small id="health-status">SYSTEMS NOMINAL</small></div><div class="ability"><span><kbd>SPACE</kbd> VECTOR DASH</span><div class="bar"><i id="dash-bar"></i></div><small id="dash-status">READY</small></div><div class="weapon-info"><span class="eyebrow">P–09 / PULSE CARBINE</span><div><strong id="ammo">12</strong><span> / 12</span></div><small id="weapon-status">REGENERATIVE CELL · R TO RECHARGE</small></div></div>
+    <div class="key-hints"><span id="look-hint"><kbd>MOUSE</kbd> LOOK / FIRE</span><span><kbd>WASD</kbd> MOVE</span><span><kbd>SHIFT</kbd> SPRINT</span><span><kbd>TAB</kbd> MAP</span><span><kbd>ESC</kbd> PAUSE</span></div>
+    <div id="damage"></div><div id="flash"></div>
+    <div id="map-panel" class="hidden"><span class="eyebrow">STATION TOPOGRAPHY / LIVE</span><h2>THE RELAY</h2><canvas id="map" width="420" height="460"></canvas><p><i class="legend-player"></i> YOU <i class="legend-relay"></i> RELAY <i class="legend-enemy"></i> HOSTILE</p><small>TAB TO CLOSE</small></div>
+  </div>
+  <main id="menu" class="screen">
+    <header><div class="wordmark">A<span> / </span>AFTERLIGHT</div><span>AN ORIGINAL WEBGL EXPERIENCE</span><button id="sound-menu" class="text-button" aria-label="Toggle audio">SOUND ON</button></header>
+    <div class="menu-content"><div class="eyebrow"><span class="status-dot"></span> EXPEDITION 07 <span class="divider">/</span> SIGNAL LOST</div><h1>AFTER<span>LIGHT</span></h1><p class="tagline">Somewhere in the silence,<br>something is still listening.</p><div class="intro-line"></div><p class="brief">The station went dark 40 years ago.<br>Restore its three relays. Reach the uplink.<br>Try not to wake what was left behind.</p><button id="start" class="primary"><span>ENTER THE STATION</span><b>↗</b></button><div class="menu-controls"><span><kbd>WASD</kbd> MOVE</span><span><kbd>MOUSE</kbd> LOOK / FIRE</span><span><kbd>E</kbd> INTERACT</span></div></div>
+    <div class="scene-caption"><span>KEPLER–186 / SURFACE INSTALLATION</span><b>THE LAST SIGNAL</b><small>28° 41′ N &nbsp; 09° 17′ E</small></div>
+    <footer><span>BUILT FROM LIGHT. RENDERED FROM SCRATCH.</span><span>01 <i></i> 03 &nbsp; RELAY RECOVERY</span><button id="quality-menu" class="text-button">QUALITY: HIGH</button></footer>
+  </main>
+  <section id="pause" class="screen overlay hidden"><div class="dialog"><span class="eyebrow">CONNECTION ON HOLD</span><h2>Take a breath.</h2><p>The station can wait.</p><button id="resume" class="primary"><span>RESUME EXPEDITION</span><b>↗</b></button><div class="button-row"><button id="sound-pause">SOUND ON</button><button id="quality-pause">QUALITY: HIGH</button></div><button id="restart-pause" class="text-button">RESTART EXPEDITION</button><dl><dt>WASD</dt><dd>Move</dd><dt>Mouse / Click</dt><dd>Look / Fire</dd><dt>Shift / Space</dt><dd>Sprint / Dash</dd><dt>E / R</dt><dd>Interact / Recharge</dd><dt>Tab / M</dt><dd>Map / Mute</dd></dl></div></section>
+  <section id="ending" class="screen overlay hidden"><div class="dialog"><span id="ending-tag" class="eyebrow">TRANSMISSION RECEIVED</span><h2 id="ending-title">You brought<br>the light back.</h2><p id="ending-text">Across the empty sky, a signal finally answers.</p><div id="stats"></div><button id="restart" class="primary"><span>ANOTHER EXPEDITION</span><b>↗</b></button></div></section>
+  <section id="error" class="screen overlay hidden"><div class="dialog"><h2>Graphics unavailable</h2><p id="error-text"></p></div></section>
+  <script src="renderer.js"></script><script src="game.js"></script>
+</body>
+</html>
