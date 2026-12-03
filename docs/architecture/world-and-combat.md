@@ -295,7 +295,9 @@ Tune an archetype in that file, not in `config.ts`.
   Kill credit uses `lastDamageSourceSlot` inside `MULTIPLAYER_KILL_CREDIT_WINDOW_MS`.
 - Explosions: `combat/explosion.ts` (`computeExplosionDamage`, `computeKnockbackStrength`: linear
   falloff to the radius). Effects: `Tracers.ts`, `ImpactMarkers.ts`, `MuzzleFlash.ts` (one reusable
-  light), `ExplosionEffect.ts`, `GlintMarkers.ts`.
+  light), `ExplosionEffect.ts` (every goose blast: the frag's `FragExplosion` scaled by
+  `explosionScale(radius)`, one blast light made at match start, and a pooled burst of feathers),
+  `GlintMarkers.ts`.
 - Hooks into Game: `handleHitscanRay` (lamp shooting), `ExplosionEffect.update` and the effect
   updates each tick.
 
@@ -390,13 +392,15 @@ not the host's goose difficulty.
 - Light counts are fixed per match. Three.js recompiles every lit material when the number of lights
   changes, so the code creates its lights once: the torch (one on every map, plus
   `MULTIPLAYER_MAX_PLAYERS - 1` remote spotlights, only where `remoteTorchesAvailable`), the muzzle
-  flash light, the grenade blast light (only if the mode has grenades, `GrenadeSystem`), the house
+  flash light, the blast light (every match: `ExplosionEffect` makes it and lends it to `GrenadeSystem`, so goose blasts and grenades share one), the house
   pool of 4 (only at Night and Fog, `HouseLights`), and the underground pool of 3 (every Valley
   match, `UndergroundLights`). The Facility's lamps are baked per-vertex light plus emissive instances, not real
   lights, and consoles and shafts are emissive only for the same reason (`facilityConsoles.ts`). Do not
-  add a light mid-match. One exception exists in the code: `ExplosionEffect.spawn` adds and removes a
-  `PointLight` per goose explosion. By three.js's rules that changes the light count; I did not
-  measure a recompile hitch.
+  add a light mid-match: each change of the light count recompiles every lit material. Goose blasts
+  did exactly that until v5.3.1 (a `PointLight` added and removed per blast) and froze the game for
+  seconds on the first blast of a match, and again for each new number of blasts at once (measured:
+  15 new shader programs and a 2.3 s frame; `scripts/explosionStall.mjs`). `ExplosionEffect` now
+  makes the one blast light at match start and `GrenadeSystem` borrows it.
 - A thrown goose bursts on the near side of a house wall or closed door (at its previous position),
   but the blast damage is a plain distance check (`resolveThrownGooseExplosion` calls
   `computeExplosionDamage` without a wall ray), so a radius of 9 m can still hurt someone behind that

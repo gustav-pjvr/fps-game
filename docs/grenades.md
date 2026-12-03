@@ -173,8 +173,9 @@ Visual and audio constants, beside the code that uses them:
   or 0.35 m to the sides, else the terrain floor, else none in the air) and lights the blast with
   the flash's light, made at match start, so no light is ever added mid-match. Everything is pooled
   and in the scene from the first frame (empty draws), so a frag compiles nothing mid-match; the
-  puffs and scorch are unlit, so the Facility's light count is untouched. The Goose Launcher keeps
-  ExplosionEffect. A single-player Restart clears it all.
+  puffs and scorch are unlit, so the Facility's light count is untouched. Every goose blast draws the
+  same explosion through ExplosionEffect, scaled to its radius (`spawn`'s `scale`; 1 is a frag), with
+  its own blast light and feathers. A single-player Restart clears it all.
 - **Camera shake:** offsets the rendered camera position only, after the camera's interpolation has
   rewritten it each frame; the aim and every shot read the unshaken camera of the tick.
 - **Sounds,** all synthesized and positional (distance and stereo pan from the local player), remote

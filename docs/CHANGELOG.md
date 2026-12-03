@@ -10,7 +10,27 @@ history. **Scheme (semver-ish):**
 Grouped by release-worthy chunks of work, not one entry per commit - see `git log` for the full,
 granular history if you need it.
 
-## v5.3.0 (current)
+## v5.3.1 (current)
+
+Goose explosions no longer freeze the game, and look like real explosions, 2026-12-03.
+
+- **The freeze.** Every goose blast added a light to the scene and took it away again; each change of
+  the light count made the graphics card recompile every lit material, so the first blast of a match
+  froze the game for seconds, and again whenever a new number of blasts went off at once (a Horde
+  wave). The blast light is now made once at match start and shared with the grenades, so a match
+  has no more lights than before. Measured in a test browser: one blast went
+  from 15 new shader programs and a 2.3 s frame to none and 0.9 s (that browser's quiet frames are
+  0.6 s); three at once from 16 programs and 2.9 s to none and 1.1 s.
+- **A real explosion.** Goose blasts (wandering geese, Goose Toss, the Goose Launcher, Horde geese,
+  Second Wind) now use the frag's explosion: a white-orange flash, a short fireball, a dark smoke column
+  that rises and thins, dirt thrown up, a dust ring, sparks, tumbling debris and a scorch mark, sized to
+  the blast's radius. The old glowing sphere and brown cubes are gone.
+- **Feathers.** A burst of white and grey feathers is thrown out and drifts down for a few seconds,
+  then lies on the ground and fades.
+- Tools: `window.__gameDebug.explodeGoose()` and `getProgramCount()`, and `scripts/explosionStall.mjs`
+  to measure a blast's frame stall.
+
+## v5.3.0
 
 Rejoin, and the game server built in (switched off until it is hosted), 2026-11-17. As built:
 `docs/server-relay-design.md` (section 13.1 is the build status), `server/deploy/README.md`.

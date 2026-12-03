@@ -223,8 +223,8 @@ const smooth = (edge0: number, edge1: number, x: number): number => {
  *
  * Everything is made up front and kept in the scene from the first frame (empty draws), so a frag
  * never compiles a shader or adds a light mid-match; the pools have fixed caps and reuse their
- * oldest entries. Unlit, so the Facility's light count is untouched. The Goose Launcher keeps
- * ExplosionEffect.
+ * oldest entries. Unlit, so the Facility's light count is untouched. Goose blasts draw it too,
+ * through ExplosionEffect, at their own scale.
  */
 export class FragExplosion {
   private readonly puffs = puffPool(FRAG_MAX_PUFFS);
@@ -333,27 +333,29 @@ export class FragExplosion {
     }
   }
 
-  /** A frag went off at `position`, on or against `surface` (null: in the air). */
-  spawn(position: Readonly<Vec3>, surface: GrenadeSurface | null): void {
+  /** A frag went off at `position`, on or against `surface` (null: in the air). `scale` sizes the
+   * whole burst (sizes, distances and speeds) for a bigger or smaller blast; 1 is a frag. */
+  spawn(position: Readonly<Vec3>, surface: GrenadeSurface | null, scale = 1): void {
+    const s = scale;
     const normal = surface ? new THREE.Vector3(surface.normal.x, surface.normal.y, surface.normal.z) : new THREE.Vector3(0, 1, 0);
     const ground = surface ? new THREE.Vector3(surface.point.x, surface.point.y, surface.point.z) : null;
     // The fireball's centre sits a little off the surface.
-    const center = ground ? ground.clone().addScaledVector(normal, 0.35) : new THREE.Vector3(position.x, position.y, position.z);
+    const center = ground ? ground.clone().addScaledVector(normal, 0.35 * s) : new THREE.Vector3(position.x, position.y, position.z);
 
-    this.addPuff('core', center, this.v.set(0, 0, 0), CORE_SECONDS, CORE_SIZE[0], CORE_SIZE[1], 0);
+    this.addPuff('core', center, this.v.set(0, 0, 0), CORE_SECONDS, CORE_SIZE[0] * s, CORE_SIZE[1] * s, 0);
     for (let i = 0; i < FIRE_PUFFS; i++) {
       // Out over the hemisphere above the surface (the whole sphere in the air), mostly sideways and up.
       const direction = this.hemisphere(normal, surface ? 0.25 : -1);
-      const speed = 5 + Math.random() * 4;
-      const start = this.w.copy(center).addScaledVector(direction, 0.15 + Math.random() * 0.25);
-      this.addPuff('fire', start, direction.multiplyScalar(speed), 1.5 + Math.random() * 0.8, 0.8 + Math.random() * 0.3, 2 + Math.random() * 0.8, 6);
+      const speed = (5 + Math.random() * 4) * s;
+      const start = this.w.copy(center).addScaledVector(direction, (0.15 + Math.random() * 0.25) * s);
+      this.addPuff('fire', start, direction.multiplyScalar(speed), 1.5 + Math.random() * 0.8, (0.8 + Math.random() * 0.3) * s, (2 + Math.random() * 0.8) * s, 6);
     }
     // The smoke column: thrown out and up, then carried up by its own heat as it spreads.
     for (let i = 0; i < SMOKE_PUFFS; i++) {
       const direction = this.hemisphere(normal, surface ? 0.35 : -1);
-      const speed = 3 + Math.random() * 4.5;
-      const start = this.w.copy(center).addScaledVector(direction, 0.2 + Math.random() * 0.4);
-      this.addPuff('smoke', start, direction.multiplyScalar(speed), 3.4 + Math.random() * 1.6, 1 + Math.random() * 0.4, 3 + Math.random() * 1.2, 2.6);
+      const speed = (3 + Math.random() * 4.5) * s;
+      const start = this.w.copy(center).addScaledVector(direction, (0.2 + Math.random() * 0.4) * s);
+      this.addPuff('smoke', start, direction.multiplyScalar(speed), 3.4 + Math.random() * 1.6, (1 + Math.random() * 0.4) * s, (3 + Math.random() * 1.2) * s, 2.6);
     }
     if (ground) {
       const tangent = new THREE.Vector3().crossVectors(normal, Math.abs(normal.y) < 0.95 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)).normalize();
@@ -363,18 +365,18 @@ export class FragExplosion {
         const angle = Math.random() * Math.PI * 2;
         const lean = Math.random() * 0.45;
         const out = this.v.copy(tangent).multiplyScalar(Math.cos(angle) * lean).addScaledVector(bitangent, Math.sin(angle) * lean).add(normal).normalize();
-        const start = this.w.copy(ground).addScaledVector(normal, 0.25);
-        this.addPuff('dirt', start, out.multiplyScalar(8 + Math.random() * 7), 0.9 + Math.random() * 0.6, 0.5 + Math.random() * 0.2, 1.4 + Math.random() * 0.7, 1.6);
+        const start = this.w.copy(ground).addScaledVector(normal, 0.25 * s);
+        this.addPuff('dirt', start, out.multiplyScalar((8 + Math.random() * 7) * s), 0.9 + Math.random() * 0.6, (0.5 + Math.random() * 0.2) * s, (1.4 + Math.random() * 0.7) * s, 1.6);
       }
       // The dust ring: out along the surface fast, slowing to a stop about three metres out, so
       // with its own growth it marks the ground out to the blast's lethal radius.
       for (let i = 0; i < DUST_PUFFS; i++) {
         const angle = (i / DUST_PUFFS + Math.random() * 0.05) * Math.PI * 2;
         const out = this.v.copy(tangent).multiplyScalar(Math.cos(angle)).addScaledVector(bitangent, Math.sin(angle));
-        const start = this.w.copy(ground).addScaledVector(normal, 0.2).addScaledVector(out, 0.4);
-        const speed = 13 + Math.random() * 5;
-        out.multiplyScalar(speed).addScaledVector(normal, 0.6 + Math.random() * 0.8);
-        this.addPuff('dust', start, out, 1.9 + Math.random() * 1.1, 0.7 + Math.random() * 0.3, 2.2 + Math.random() * 0.8, 5);
+        const start = this.w.copy(ground).addScaledVector(normal, 0.2 * s).addScaledVector(out, 0.4 * s);
+        const speed = (13 + Math.random() * 5) * s;
+        out.multiplyScalar(speed).addScaledVector(normal, (0.6 + Math.random() * 0.8) * s);
+        this.addPuff('dust', start, out, 1.9 + Math.random() * 1.1, (0.7 + Math.random() * 0.3) * s, (2.2 + Math.random() * 0.8) * s, 5);
       }
       const scorch = this.nextScorch;
       this.nextScorch = (this.nextScorch + 1) % FRAG_MAX_SCORCHES;
@@ -388,16 +390,16 @@ export class FragExplosion {
     for (let i = 0; i < SPARKS; i++) {
       const bit = this.sparks[this.nextSpark]!;
       this.nextSpark = (this.nextSpark + 1) % FRAG_MAX_SPARKS;
-      this.launch(bit, center, normal, ground, 14 + Math.random() * 16, surface ? 0.08 : -1);
+      this.launch(bit, center, normal, ground, (14 + Math.random() * 16) * s, surface ? 0.08 : -1);
       bit.life = 0.3 + Math.random() * 0.45;
-      bit.size = 0.026 + Math.random() * 0.02;
+      bit.size = (0.026 + Math.random() * 0.02) * Math.sqrt(s);
     }
     for (let i = 0; i < DEBRIS; i++) {
       const bit = this.debris[this.nextDebris]!;
       this.nextDebris = (this.nextDebris + 1) % FRAG_MAX_DEBRIS;
-      this.launch(bit, center, normal, ground, 5 + Math.random() * 7, surface ? 0.4 : -1);
+      this.launch(bit, center, normal, ground, (5 + Math.random() * 7) * s, surface ? 0.4 : -1);
       bit.life = 2 + Math.random() * 1.4;
-      bit.size = 0.03 + Math.random() * 0.055;
+      bit.size = (0.03 + Math.random() * 0.055) * s;
       bit.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
       bit.spin.set((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20);
     }

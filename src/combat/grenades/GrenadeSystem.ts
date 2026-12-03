@@ -96,6 +96,9 @@ export interface GrenadeSystemOptions {
   readonly player: Player;
   /** gameModes.ts grenadesEnabled for this match: off, the player carries none. */
   readonly enabled: boolean;
+  /** The match's one blast light, already in the scene (ExplosionEffect's): shared, so goose blasts
+   * and grenades never add a second light. Without it the system makes its own. */
+  readonly blastLight?: THREE.PointLight;
   /** The loadout's grenade, read once at match start: the only kind the player carries and throws
    * this match. Other players' kinds arrive in grenadeThrown. */
   readonly kind: GrenadeKind;
@@ -310,7 +313,9 @@ export class GrenadeSystem implements GrenadeMessageReceiver {
     this.sweep = (from, displacement) => this.castSweep(from, displacement, true);
     this.remoteSweep = (from, displacement) => this.castSweep(from, displacement, false);
     this.idPrefix = `${options.network?.ownSlot ?? 0}${Math.floor(Math.random() * 36 ** 4).toString(36)}-`;
-    if (options.enabled) {
+    if (options.enabled && options.blastLight) {
+      this.blastLight = options.blastLight;
+    } else if (options.enabled) {
       this.blastLight = new THREE.PointLight(FLASH_LIGHT_COLOR, 0, FLASH_LIGHT_RANGE, 2);
       options.scene.add(this.blastLight);
     } else {

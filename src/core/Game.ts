@@ -1177,6 +1177,8 @@ export class Game {
       setPickupRespawnSeconds: (seconds) => this.pickups?.setRespawnSeconds(seconds),
       getGrenadeDebug: () => this.grenades?.debugState() ?? null,
       throwGrenade: (direction) => this.grenades?.debugThrow(direction) ?? null,
+      explodeGoose: () => this.gooseManager.debugKillOne(),
+      getProgramCount: () => this.renderer.webgl.info.programs?.length ?? 0,
       setPlayerInvulnerable: (invulnerable) => {
         this.player.debugInvulnerable = invulnerable;
       },
@@ -1648,7 +1650,10 @@ export class Game {
     const hordeHud = isHordeMode ? new HordeHud(hudRoot, multiplayer ? 170 : 122) : null;
     // A mode with a panel top centre takes its headlines below the crosshair.
     if (isHordeMode || multiplayer?.gameMode === 'kingOfTheHill' || (matchConfig.directorMode && !multiplayer)) bigAnnouncement.moveBelowCrosshair();
-    const explosionEffect = new ExplosionEffect(renderer.scene);
+    const explosionEffect = new ExplosionEffect(renderer.scene, renderer.camera, {
+      world: physics.world,
+      floor: facility ? undefined : (x, y, z) => floorBelow(physics.world, x, y, z),
+    });
     // Single-player and the multiplayer host run every goose authoritative (see GooseManager's
     // class comment); a guest only ever mirrors what the host broadcasts, never spawns/adjudicates
     // on its own - onNetworkSpawn/onNetworkSnapshot/onNetworkExplosion are host-only (undefined,
@@ -2126,6 +2131,8 @@ export class Game {
       camera: renderer.camera,
       player,
       enabled: grenadesEnabled(currentGameMode),
+      // One blast light for goose blasts and grenades alike: the light count never changes mid-match.
+      blastLight: explosionEffect.light,
       // The loadout's grenade at match start; a mid-match Loadout change does not touch it.
       kind: equippedGrenade(storedLoadout),
       sound,
@@ -2569,6 +2576,7 @@ export class Game {
     this.player.respawn(new THREE.Vector3(spawnPoint.x, spawnY, spawnPoint.y));
     this.grenades?.resetMatch();
     this.grenadeEffects?.resetMatch();
+    this.explosionEffect.clear();
     // Re-arm death handling at the respawn itself, not on the next tick: this runs after an await,
     // so a goose explosion landing between here and that tick would otherwise kill the player with
     // deathHandled still true from the previous death, skipping the whole death sequence.

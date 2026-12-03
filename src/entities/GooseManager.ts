@@ -182,6 +182,18 @@ export class GooseManager {
    * gooseSpawned broadcasts" and "a late-joining/rejoining guest missed everything that spawned
    * before it connected," since both are really the same problem (a guest that doesn't yet know
    * about a goose the host already owns) with the same fix (ask the host for the current list). */
+  /** Test-only (window.__gameDebug.explodeGoose): lands enough hits on one authoritative goose to
+   * kill it, so it explodes through `update` like a shot one. Its position, or null with none. */
+  debugKillOne(): { x: number; y: number; z: number } | null {
+    for (const goose of this.geese.values()) {
+      if (goose.isDead) continue;
+      for (let hit = 0; hit < 100 && !goose.isDead; hit++) goose.takeDamage(1, -1);
+      if (!goose.isDead) continue;
+      return { x: goose.position.x, y: goose.position.y, z: goose.position.z };
+    }
+    return null;
+  }
+
   listForSync(): { id: string; x: number; y: number; z: number }[] {
     return Array.from(this.geese.values(), (goose) => ({ id: goose.networkId, x: goose.position.x, y: goose.position.y, z: goose.position.z }));
   }

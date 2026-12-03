@@ -280,6 +280,11 @@ export interface GameDebugApi {
    * `direction` (default: the aim), spent from the carry like a real throw. The grenade's id, or
    * null with none left or grenades off. */
   throwGrenade(direction?: { x: number; y: number; z: number }): string | null;
+  /** Test-only: kills one wandering goose so it explodes through the real path on the next tick.
+   * Its position, or null when there is none to kill (a guest, or no flock in this mode). */
+  explodeGoose(): { x: number; y: number; z: number } | null;
+  /** How many shader programs the renderer has compiled so far (three's renderer.info.programs). */
+  getProgramCount(): number;
   /** Facility only: where lamp `index` hangs, so an e2e test can aim at it; null elsewhere. */
   lampPosition(index: number): { x: number; y: number; z: number } | null;
   /** Every pickup of the match (docs/pickups.md) with its kind, the ground position and whether it
